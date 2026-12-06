@@ -1,7 +1,3 @@
-# Baza de date pentru dezvoltare.
-# Pornire: docker compose up -d
-# Oprire: docker compose down
-# Resetare: docker compose down -v (sterge datele si ruleaza din nou schema.sql)
 services:
   db:
     image: mariadb:11.4

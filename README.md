@@ -207,3 +207,12 @@ docker compose up -d
 | S9-R5 | No CORS errors in the browser console | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/d3298a1c5bc1157865cca3631090b1a3476fe5df/backend/src/app.js#L7 | Open browser console |
 | S9-R6 | README Stage 9 section + AI log | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/d3298a1c5bc1157865cca3631090b1a3476fe5df/README.md, https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/d3298a1c5bc1157865cca3631090b1a3476fe5df/ai-log/etapa-09.md | Read |
 | S9-R7 | Commit "Stage 9" pushed | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/commit/d3298a1c5bc1157865cca3631090b1a3476fe5df | Commit history |
+| S10-R1 | three tables with primary and foreign keys | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/2e02a8641697c5f3b745ec02400b5cfccb118191/database/schema.sql#L16-L42 | read |
+| S10-R2 | data survives server and container restart | `<permalink la docker-compose.yml>` (volume) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | `<permalink la backend/src/routes/rezervari.js#L..>` (`SELECT_REZERVARE`) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | `<permalink la frontend/src/pages/RezervareDetaliuPage.jsx#L..-L..>` | try each |
+| S10-R5 | no SQL built from client values | `<permalink la backend/src/routes/rezervari.js>` (all queries use `?`) | search for `${` in queries |
+| S10-R6 | `.env` not on GitHub, app user is not root | `<permalink la .gitignore>`, `<permalink la backend/.env.example>` | repo file list |
+| S10-R7 | `compose up` starts the DB, `down -v` resets it | `<permalink la docker-compose.yml>` | run both |
+| S10-R8 | README Stage 10 section + AI log | `<permalink la README.md>`, `<permalink la ai-log/etapa-10.md>` | read |
+| S10-R9 | commit "Stage 10" pushed | `<permalink la commit-ul Stage 10>` | commit history |
