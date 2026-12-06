@@ -1,7 +1,6 @@
 # Stage 8: AI Log
 
 ## Tools
-
 -   ChatGPT (GPT-6)
 
 ## Conversations
