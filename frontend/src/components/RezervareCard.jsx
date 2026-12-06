@@ -27,9 +27,15 @@ export default function RezervareCard({ rezervare, onToggle, onDelete }) {
             {rezervare.titlu}
           </Link>
 
-          <span className={`badge badge-${rezervare.tip}`}>
-            Camera {ETICHETE_TIP[rezervare.tip]}
-          </span>
+          <div className={styles.meta}>
+            <span className={`badge badge-${rezervare.tip}`}>
+              Camera {ETICHETE_TIP[rezervare.tip]}
+            </span>
+
+            {rezervare.pachet_nume && (
+              <span className={styles.pachet}>{rezervare.pachet_nume}</span>
+            )}
+          </div>
         </div>
       </div>
 

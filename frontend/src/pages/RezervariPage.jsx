@@ -3,6 +3,7 @@ import RezervareList from "../components/RezervareList.jsx";
 import RezervareForm from "../components/RezervareForm.jsx";
 import {
   fetchRezervari,
+  fetchPachete,
   createRezervare,
   updateRezervare,
   deleteRezervare,
@@ -11,6 +12,7 @@ import styles from "./RezervariPage.module.css";
 
 export default function RezervariPage() {
   const [rezervari, setRezervari] = useState([]);
+  const [pachete, setPachete] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -19,8 +21,15 @@ export default function RezervariPage() {
 
     async function load() {
       try {
-        const data = await fetchRezervari();
-        if (!ignore) setRezervari(data);
+        const [dateRezervari, datePachete] = await Promise.all([
+          fetchRezervari(),
+          fetchPachete(),
+        ]);
+
+        if (!ignore) {
+          setRezervari(dateRezervari);
+          setPachete(datePachete);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -37,7 +46,7 @@ export default function RezervariPage() {
 
   async function handleAdd(rezervare) {
     const creata = await createRezervare(rezervare);
-    setRezervari((prev) => [...prev, creata]);
+    setRezervari((prev) => [creata, ...prev]);
   }
 
   async function handleToggle(id) {
@@ -62,25 +71,20 @@ export default function RezervariPage() {
     try {
       await deleteRezervare(id);
 
-      setRezervari((prev) =>
-        prev.filter((r) => r.id !== id)
-      );
-
+      setRezervari((prev) => prev.filter((r) => r.id !== id));
       setError(null);
     } catch (err) {
       setError(err.message);
     }
   }
 
-  const inAsteptare = rezervari.filter(
-    (r) => !r.efectuat
-  ).length;
+  const inAsteptare = rezervari.filter((r) => !r.efectuat).length;
 
   return (
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adauga rezervare</h2>
-        <RezervareForm onAdd={handleAdd} />
+        <RezervareForm pachete={pachete} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">

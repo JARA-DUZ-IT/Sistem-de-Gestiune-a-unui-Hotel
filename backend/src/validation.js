@@ -34,6 +34,15 @@ export function valideazaRezervare(body, { partial = false } = {}) {
     date.efectuat = false;
   }
 
+  if (!partial || body.pachet_id !== undefined) {
+    const p = body.pachet_id ?? null;
+    if (p !== null && (!Number.isInteger(p) || p <= 0)) {
+      erori.push("pachet_id trebuie sa fie un id valid sau null");
+    } else {
+      date.pachet_id = p;
+    }
+  }
+
   return { erori, date };
 }
 

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import rezervariRouter from "./routes/rezervari.js";
+import pacheteRouter from "./routes/pachete.js";
 
 const app = express();
 
@@ -12,12 +13,17 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/rezervari", rezervariRouter);
+app.use("/pachete", pacheteRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Ruta nu exista" });
 });
 
 app.use((err, req, res, next) => {
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Pachetul nu exista" });
+  }
+
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({

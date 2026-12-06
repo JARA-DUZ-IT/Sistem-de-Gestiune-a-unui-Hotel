@@ -44,3 +44,7 @@ export function deleteRezervare(id) {
 export function fetchRezervare(id) {
   return request(`/rezervari/${id}`);
 }
+
+export function fetchPachete() {
+  return request("/pachete");
+}

@@ -1,73 +1,111 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaRezervare } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau in memorie si se pierd la repornire (Etapa 10 le muta in MariaDB)
-let rezervari = [
-  { id: 1, titlu: "Emma Davis - Cam. 210", efectuat: true, tip: "double" },
-  { id: 2, titlu: "Rares - Cam 225", efectuat: true, tip: "single" },
-  { id: 3, titlu: "Rares - 250", efectuat: false, tip: "single" },
-];
-let nextId = 4;
+// Etapa 10: utilizator demo fix. In Etapa 11 este inlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-function gasesteIndex(req, res) {
+const SELECT_REZERVARE = `
+  SELECT r.id, r.titlu, r.efectuat, r.tip, r.pachet_id,
+         p.nume AS pachet_nume, r.created_at
+  FROM rezervari r
+  LEFT JOIN pachete p ON p.id = r.pachet_id
+`;
+
+function mapRezervare(row) {
+  return { ...row, efectuat: Boolean(row.efectuat) };
+}
+
+async function getRezervare(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_REZERVARE} WHERE r.id = ? AND r.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapRezervare(rows[0]) : null;
+}
+
+async function loadRezervare(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = rezervari.findIndex((r) => r.id === id);
-  if (index === -1) {
+
+  const rezervare = await getRezervare(id, DEMO_USER_ID);
+  if (!rezervare) {
     res.status(404).json({ error: "Rezervarea nu exista" });
-    return -1;
+    return null;
   }
-  return index;
+
+  return rezervare;
 }
 
 // GET /rezervari
-router.get("/", (req, res) => {
-  res.json(rezervari);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_REZERVARE} WHERE r.user_id = ? ORDER BY r.efectuat ASC, r.created_at DESC, r.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapRezervare));
 });
 
 // GET /rezervari/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(rezervari[index]);
+router.get("/:id", async (req, res) => {
+  const rezervare = await loadRezervare(req, res);
+  if (rezervare) res.json(rezervare);
 });
 
 // POST /rezervari
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaRezervare(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const rezervare = { id: nextId++, ...date };
-  rezervari.push(rezervare);
-  res.status(201).json(rezervare);
+
+  const [result] = await pool.query(
+    `INSERT INTO rezervari (user_id, pachet_id, titlu, efectuat, tip)
+     VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.pachet_id, date.titlu, date.efectuat, date.tip]
+  );
+
+  res.status(201).json(await getRezervare(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /rezervari/:id
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const rezervare = await loadRezervare(req, res);
+  if (!rezervare) return;
 
   const { erori, date } = valideazaRezervare(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  rezervari[index] = { ...rezervari[index], ...date };
-  res.json(rezervari[index]);
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE rezervari SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), rezervare.id, DEMO_USER_ID]
+  );
+
+  res.json(await getRezervare(rezervare.id, DEMO_USER_ID));
 });
 
 // DELETE /rezervari/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.delete("/:id", async (req, res) => {
+  const rezervare = await loadRezervare(req, res);
+  if (!rezervare) return;
 
-  rezervari.splice(index, 1);
+  await pool.query("DELETE FROM rezervari WHERE id = ? AND user_id = ?", [
+    rezervare.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

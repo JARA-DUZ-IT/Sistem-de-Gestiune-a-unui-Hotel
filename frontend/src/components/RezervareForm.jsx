@@ -3,24 +3,31 @@ import { TIPURI_CAMERA } from "../constants.js";
 import styles from "./RezervareForm.module.css";
 
 const TITLU_MAX = 100;
+const GOL = { titlu: "", tip: "single", pachet_id: null, efectuat: false };
 
-export default function RezervareForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [tip, setTip] = useState("single");
+export default function RezervareForm({
+  pachete = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adauga rezervarea",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [tip, setTip] = useState(initial.tip);
+  const [pachetId, setPachetId] = useState(initial.pachet_id ?? null);
+  const [efectuat, setEfectuat] = useState(initial.efectuat);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
   function valideaza() {
     const t = titlu.trim();
-
     if (t === "") {
       return "Numele rezervarii este obligatoriu.";
     }
-
     if (t.length > TITLU_MAX) {
       return `Numele rezervarii poate avea maximum ${TITLU_MAX} caractere.`;
     }
-
     return "";
   }
 
@@ -28,7 +35,6 @@ export default function RezervareForm({ onAdd }) {
     e.preventDefault();
 
     const mesaj = valideaza();
-
     if (mesaj) {
       setEroare(mesaj);
       return;
@@ -38,14 +44,19 @@ export default function RezervareForm({ onAdd }) {
     setTrimite(true);
 
     try {
-      await onAdd({
+      await onSubmit({
         titlu: titlu.trim(),
         tip,
-        efectuat: false,
+        pachet_id: pachetId,
+        efectuat,
       });
 
-      setTitlu("");
-      setTip("single");
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setTip(GOL.tip);
+        setPachetId(GOL.pachet_id);
+        setEfectuat(GOL.efectuat);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -88,6 +99,36 @@ export default function RezervareForm({ onAdd }) {
         </select>
       </label>
 
+      <label className={styles.field}>
+        Pachet
+        <select
+          value={pachetId ?? ""}
+          onChange={(e) =>
+            setPachetId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-pachet_id"
+        >
+          <option value="">Fara pachet</option>
+          {pachete.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={efectuat}
+            onChange={(e) => setEfectuat(e.target.checked)}
+            data-testid="form-efectuat"
+          />
+          Check-in efectuat
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -100,7 +141,7 @@ export default function RezervareForm({ onAdd }) {
         disabled={trimite}
         data-testid="form-submit"
       >
-        {trimite ? "Se salveaza..." : "Adauga rezervarea"}
+        {trimite ? "Se salveaza..." : submitLabel}
       </button>
     </form>
   );

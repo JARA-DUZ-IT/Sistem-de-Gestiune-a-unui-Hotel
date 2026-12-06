@@ -52,3 +52,20 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Etapa 10: randul cu bifa Check-in efectuat, pe o singura linie */
+.checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

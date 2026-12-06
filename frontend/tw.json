@@ -3,6 +3,8 @@
   "title": "titlu",
   "done": "efectuat",
   "sample": {
-    "tip": "suite"
-  }
+    "tip": "suite",
+    "pachet_id": 1
+  },
+  "categories": "pachete"
 }
