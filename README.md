@@ -215,4 +215,4 @@ docker compose up -d
 | S10-R6 | `.env` not on GitHub, app user is not root | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/5024945fbe291b848ca5dd20286aec67272a34ce/.gitignore#L1-L2, https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/5024945fbe291b848ca5dd20286aec67272a34ce/backend/.env.example#L5 | repo file list |
 | S10-R7 | `compose up` starts the DB, `down -v` resets it | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/5024945fbe291b848ca5dd20286aec67272a34ce/docker-compose.yml#L1-L24` | run both |
 | S10-R8 | README Stage 10 section + AI log | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/5024945fbe291b848ca5dd20286aec67272a34ce/README.md#stage-10-mariadb-and-full-crud, https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/dcbdb3afa58629d0637effb77b92781952d32dca/ai-log/etapa-10.md | read |
-| S10-R9 | commit "Stage 10" pushed | `<permalink la commit-ul Stage 10>` | commit history |
+| S10-R9 | commit "Stage 10" pushed | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/commit/2b106a4fc4dd3740e343d676bdd627e664948c31 | commit history |
