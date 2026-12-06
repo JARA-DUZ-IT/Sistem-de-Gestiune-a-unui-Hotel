@@ -4,7 +4,6 @@ import { parseId, valideazaRezervare } from "../validation.js";
 
 const router = Router();
 
-// Etapa 10: utilizator demo fix. In Etapa 11 este inlocuit cu id-ul din token.
 const DEMO_USER_ID = 1;
 
 const SELECT_REZERVARE = `
@@ -42,7 +41,6 @@ async function loadRezervare(req, res) {
   return rezervare;
 }
 
-// GET /rezervari
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_REZERVARE} WHERE r.user_id = ? ORDER BY r.efectuat ASC, r.created_at DESC, r.id DESC`,
@@ -51,13 +49,11 @@ router.get("/", async (req, res) => {
   res.json(rows.map(mapRezervare));
 });
 
-// GET /rezervari/:id
 router.get("/:id", async (req, res) => {
   const rezervare = await loadRezervare(req, res);
   if (rezervare) res.json(rezervare);
 });
 
-// POST /rezervari
 router.post("/", async (req, res) => {
   const { erori, date } = valideazaRezervare(req.body ?? {});
   if (erori.length > 0) {
@@ -73,7 +69,6 @@ router.post("/", async (req, res) => {
   res.status(201).json(await getRezervare(result.insertId, DEMO_USER_ID));
 });
 
-// PATCH /rezervari/:id
 router.patch("/:id", async (req, res) => {
   const rezervare = await loadRezervare(req, res);
   if (!rezervare) return;
@@ -97,7 +92,6 @@ router.patch("/:id", async (req, res) => {
   res.json(await getRezervare(rezervare.id, DEMO_USER_ID));
 });
 
-// DELETE /rezervari/:id
 router.delete("/:id", async (req, res) => {
   const rezervare = await loadRezervare(req, res);
   if (!rezervare) return;
