@@ -17,16 +17,25 @@ Sample data used across all stages:
 3. Charlie Brown - Room 301, pending, Suite
 
 ## How to run
-1. Start the Express backend (terminal 1, port 3001):
+
+1. Configure environment variables and start MariaDB in Docker (root folder):
+   ```bash
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   docker compose up -d
+
+2. Start the Express backend (terminal 1, port 3001):
    ```bash
    cd backend
    npm install
    npm run dev
-2. Start the Vite frontend (terminal 2, port 5173):
+
+3. Start the Vite frontend (terminal 2, port 5173):
     cd frontend
     npm install
     npm run dev
-3. Open the local URL displayed by Vite in your browser (http://localhost:5173).
+
+4. Open the local URL displayed by Vite in your browser (http://localhost:5173).
 
 ## AI usage
 | Tool | Used for |
@@ -41,6 +50,7 @@ Sample data used across all stages:
 | ChatGPT | Stage 8: Implementing React Router navigation, a shared layout, reservation detail pages, error handling for missing reservations, CSS Modules, and component styling. |
 | Details per stage: see the ai-log/ folder. | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/tree/main/ai-log |
 | Gemini | Stage 9: Building a custom Node.js and Express backend with REST routes (/rezervari), server-side whitelist validation, HTTP status codes, CORS configuration, centralized error handling, and removing json-server. |
+| Gemini | Stage 10: Setting up MariaDB in Docker Compose, designing the 3-table schema (`users`, `pachete`, `rezervari`) with foreign keys, connecting Express via `mysql2` pool and `.env`, writing parameterized queries with `LEFT JOIN`, and implementing reusable form editing on the detail page. |
 
 ## Status
 - [x] Stage 1: static mockup
@@ -52,7 +62,8 @@ Sample data used across all stages:
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and component styling
 - [x] Stage 9: custom backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Stage 3: Vite and React project
 The app now lives in frontend/, built with Vite. The data from stage 2 moved into the main component; the list is still printed raw.
@@ -108,6 +119,23 @@ curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/rezervari -H "Cont
 curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/rezervari/4 -H "Content-Type: application/json" -d '{"efectuat":true}'
 curl -s -w ' -> %{http_code}\n' http://localhost:3001/rezervari/999
 curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/rezervari/4
+```
+
+## Stage 10: MariaDB and full CRUD
+
+MariaDB runs in Docker (`mariadb:11.4`) with a persistent volume (`db_data`) and automatic initialization from `database/schema.sql`. Data lives in three tables (`users`, `pachete`, `rezervari`) with primary keys, foreign keys (`ON DELETE CASCADE` and `ON DELETE SET NULL`), `ENUM`, and `BOOLEAN` columns.
+
+The Express backend connects through a `mysql2` connection pool using credentials stored in `.env`, uses parameterized queries (`?`) everywhere to prevent SQL injection, and joins `rezervari` with `pachete` via `LEFT JOIN` to return the package name with every reservation. Foreign key errors (`ER_NO_REFERENCED_ROW_2`) are handled as HTTP `400`.
+
+On the frontend, `RezervareForm` is reused for both creating and editing reservations (with a package `<select>` and a check-in status checkbox shown only in edit mode), and `RezervareDetaliuPage` now supports editing and deleting reservations.
+
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up -d
+```
+
+
 
 ## Checklist
 | ID | Requirement | Where (permalink) | How to check |
