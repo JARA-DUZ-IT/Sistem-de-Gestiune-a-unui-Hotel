@@ -237,4 +237,4 @@ Demo accounts: `ana@hotelflow.local` and `bogdan@hotelflow.local`, password `par
 | S11-R6 | `user_id` comes only from `req.user.id` | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/backend/src/routes/rezervari.js#L1-L104 | search for `DEMO_USER_ID`, `req.body.user_id` |
 | S11-R7 | refresh keeps the session, logout closes it | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/frontend/src/auth/AuthContext.jsx#L10-L25 | refresh, then Iesire |
 | S11-R8 | README Stage 11 section + AI log | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/README.md#stage-11-authentication , https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/ai-log/etapa-11.md#stage-11-ai-log | read |
-| S11-R9 | commit "Stage 11" pushed | <!-- permalink: link la commit --> | commit history |
+| S11-R9 | commit "Stage 11" pushed | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/commit/443e7279a0063b9771d4f7902aa105ee61f78fdd | commit history |
