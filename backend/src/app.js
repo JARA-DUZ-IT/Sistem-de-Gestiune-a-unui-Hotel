@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import rezervariRouter from "./routes/rezervari.js";
 import pacheteRouter from "./routes/pachete.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,9 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/rezervari", rezervariRouter);
+app.use("/auth", authRouter);
+// Tot ce e sub /rezervari cere un token valid
+app.use("/rezervari", requireAuth, rezervariRouter);
 app.use("/pachete", pacheteRouter);
 
 app.use((req, res) => {

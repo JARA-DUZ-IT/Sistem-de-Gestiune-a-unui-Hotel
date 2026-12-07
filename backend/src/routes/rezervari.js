@@ -4,8 +4,6 @@ import { parseId, valideazaRezervare } from "../validation.js";
 
 const router = Router();
 
-const DEMO_USER_ID = 1;
-
 const SELECT_REZERVARE = `
   SELECT r.id, r.titlu, r.efectuat, r.tip, r.pachet_id,
          p.nume AS pachet_nume, r.created_at
@@ -32,7 +30,7 @@ async function loadRezervare(req, res) {
     return null;
   }
 
-  const rezervare = await getRezervare(id, DEMO_USER_ID);
+  const rezervare = await getRezervare(id, req.user.id);
   if (!rezervare) {
     res.status(404).json({ error: "Rezervarea nu exista" });
     return null;
@@ -44,7 +42,7 @@ async function loadRezervare(req, res) {
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_REZERVARE} WHERE r.user_id = ? ORDER BY r.efectuat ASC, r.created_at DESC, r.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapRezervare));
 });
@@ -63,10 +61,10 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO rezervari (user_id, pachet_id, titlu, efectuat, tip)
      VALUES (?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, date.pachet_id, date.titlu, date.efectuat, date.tip]
+    [req.user.id, date.pachet_id, date.titlu, date.efectuat, date.tip]
   );
 
-  res.status(201).json(await getRezervare(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getRezervare(result.insertId, req.user.id));
 });
 
 router.patch("/:id", async (req, res) => {
@@ -86,10 +84,10 @@ router.patch("/:id", async (req, res) => {
   const set = coloane.map((col) => `${col} = ?`).join(", ");
   await pool.query(
     `UPDATE rezervari SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), rezervare.id, DEMO_USER_ID]
+    [...coloane.map((col) => date[col]), rezervare.id, req.user.id]
   );
 
-  res.json(await getRezervare(rezervare.id, DEMO_USER_ID));
+  res.json(await getRezervare(rezervare.id, req.user.id));
 });
 
 router.delete("/:id", async (req, res) => {
@@ -98,7 +96,7 @@ router.delete("/:id", async (req, res) => {
 
   await pool.query("DELETE FROM rezervari WHERE id = ? AND user_id = ?", [
     rezervare.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

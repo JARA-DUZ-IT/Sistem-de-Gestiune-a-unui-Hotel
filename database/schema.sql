@@ -1,6 +1,3 @@
--- Schema HotelFlow, Etapa 10
--- Ruleaza automat la prima pornire a containerului de MariaDB
-
 SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS hotelflow
@@ -41,15 +38,17 @@ CREATE TABLE rezervari (
   INDEX idx_rezervari_user (user_id)
 );
 
--- Date initiale
 INSERT INTO pachete (nume) VALUES ('Mic dejun'), ('Demipensiune'), ('All Inclusive');
 
--- Etapa 10: utilizator demo; autentificarea vine in Etapa 11
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@hotelflow.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amandoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@hotelflow.local', '$2b$10$j7wzeISn0cgDYEFzVXbACO8jmzrxjD1h/Ja5qUKuN1vt6urE8xIEO'),
+  (2, 'Bogdan Demo', 'bogdan@hotelflow.local', '$2b$10$j7wzeISn0cgDYEFzVXbACO8jmzrxjD1h/Ja5qUKuN1vt6urE8xIEO');
 
+-- Rezervari separate pentru fiecare utilizator (1..3 ale Anei, 4..5 ale lui Bogdan)
 INSERT INTO rezervari (user_id, pachet_id, titlu, efectuat, tip) VALUES
   (1, 1, 'Emma Davis - Cam. 210', TRUE, 'double'),
   (1, 2, 'Rares - Cam. 225', TRUE, 'single'),
   (1, 3, 'Rares - Cam. 250', FALSE, 'suite'),
-  (1, NULL, 'Rezervare fara pachet - Cam. 104', FALSE, 'single');
+  (2, 1, 'Mihai Pop - Cam. 108', FALSE, 'double'),
+  (2, NULL, 'Rezervare fara pachet - Cam. 104', FALSE, 'single');
