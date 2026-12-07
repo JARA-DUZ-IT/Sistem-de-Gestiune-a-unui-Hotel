@@ -51,6 +51,7 @@ Sample data used across all stages:
 | Details per stage: see the ai-log/ folder. | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/tree/main/ai-log |
 | Gemini | Stage 9: Building a custom Node.js and Express backend with REST routes (/rezervari), server-side whitelist validation, HTTP status codes, CORS configuration, centralized error handling, and removing json-server. |
 | Gemini | Stage 10: Setting up MariaDB in Docker Compose, designing the 3-table schema (`users`, `pachete`, `rezervari`) with foreign keys, connecting Express via `mysql2` pool and `.env`, writing parameterized queries with `LEFT JOIN`, and implementing reusable form editing on the detail page. |
+| Gemini | Stage 11: Implementing JWT authentication (`bcryptjs`, `jsonwebtoken`), `/auth/register`, `/auth/login`, and `/auth/me` routes, `requireAuth` middleware, enforcing data ownership with `req.user.id`, and building React `AuthContext`, `ProtectedRoute`, `LoginPage`, and `RegisterPage`. |
 
 ## Status
 - [x] Stage 1: static mockup
@@ -63,7 +64,9 @@ Sample data used across all stages:
 - [x] Stage 8: routing and component styling
 - [x] Stage 9: custom backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Stage 3: Vite and React project
 The app now lives in frontend/, built with Vite. The data from stage 2 moved into the main component; the list is still printed raw.
@@ -134,6 +137,16 @@ cp .env.example .env
 cp backend/.env.example backend/.env
 docker compose up -d
 ```
+
+## Stage 11: authentication
+
+Register and login with hashed passwords (`bcryptjs`, cost 10) and JWT (`jsonwebtoken`). The server refuses to start if `JWT_SECRET` is missing or shorter than 32 characters.
+
+All `/rezervari` routes are protected by the `requireAuth` middleware, which verifies the `Authorization: Bearer <token>` header and attaches `req.user`. Every reservation belongs to a user, and `user_id` always comes from `req.user.id` (never from `req.body` or query params). Accessing or modifying another user's reservation returns `404`, and invalid login credentials return `401` with a generic message.
+
+On the frontend, `AuthContext` manages the current user and validates the saved token on startup via `/auth/me`, `ProtectedRoute` redirects unauthenticated visitors to `/login` while preserving the requested URL, and `api.js` automatically attaches the token and logs the user out on `401` responses.
+
+Demo accounts: `ana@hotelflow.local` and `bogdan@hotelflow.local`, password `parola123`.
 
 
 
@@ -216,3 +229,12 @@ docker compose up -d
 | S10-R7 | `compose up` starts the DB, `down -v` resets it | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/5024945fbe291b848ca5dd20286aec67272a34ce/docker-compose.yml#L1-L24` | run both |
 | S10-R8 | README Stage 10 section + AI log | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/5024945fbe291b848ca5dd20286aec67272a34ce/README.md#stage-10-mariadb-and-full-crud, https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/dcbdb3afa58629d0637effb77b92781952d32dca/ai-log/etapa-10.md | read |
 | S10-R9 | commit "Stage 10" pushed | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/commit/2b106a4fc4dd3740e343d676bdd627e664948c31 | commit history |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | <!-- permalink: backend/src/routes/auth.js (register) --> | `SELECT parola_hash FROM users` |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | <!-- permalink: backend/src/routes/auth.js (login) --> | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | <!-- permalink: backend/src/app.js + backend/src/middleware/auth.js --> | `curl` without header |
+| S11-R4 | two users see different lists | <!-- permalink: backend/src/routes/rezervari.js (GET /) --> | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | <!-- permalink: backend/src/routes/rezervari.js (loadRezervare) --> | `curl` with Ana's token on Bogdan's id |
+| S11-R6 | `user_id` comes only from `req.user.id` | <!-- permalink: backend/src/routes/rezervari.js --> | search for `DEMO_USER_ID`, `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it | <!-- permalink: frontend/src/auth/AuthContext.jsx --> | refresh, then Iesire |
+| S11-R8 | README Stage 11 section + AI log | <!-- permalink: README.md + ai-log/etapa-11.md --> | read |
+| S11-R9 | commit "Stage 11" pushed | <!-- permalink: link la commit --> | commit history |
