@@ -8,7 +8,7 @@ It helps receptionists track guest check-ins, room types, and floor allocations.
 | Guest & Room| text | required, max 100 chars |
 | Checked-in | boolean | toggled from the list, default false |
 | Room Type | fixed values | Single, Double, Suite |
-| Floor | relation | Floor 1, Floor 2, Floor 3 |
+| Packages | relation | Mic dejun, Demipensiune, All Inclusive |
 | user | relation | the owner of the item (from week 11) |
 
 Sample data used across all stages:
@@ -17,6 +17,21 @@ Sample data used across all stages:
 3. Charlie Brown - Room 301, pending, Suite
 
 ## How to run
+
+### With Docker Compose (recommended)
+1. Copy the example environment file and start all services from the root folder:
+   ```bash
+   cp .env.example .env
+   docker compose up --build
+   Open the application in your browser:
+
+   App: http://localhost:8080
+
+   API: http://localhost:3001
+
+   Demo accounts: ana@hotelflow.local / bogdan@hotelflow.local, password parola123
+
+### Local development (optional)
 
 1. Configure environment variables and start MariaDB in Docker (root folder):
    ```bash
@@ -52,6 +67,8 @@ Sample data used across all stages:
 | Gemini | Stage 9: Building a custom Node.js and Express backend with REST routes (/rezervari), server-side whitelist validation, HTTP status codes, CORS configuration, centralized error handling, and removing json-server. |
 | Gemini | Stage 10: Setting up MariaDB in Docker Compose, designing the 3-table schema (`users`, `pachete`, `rezervari`) with foreign keys, connecting Express via `mysql2` pool and `.env`, writing parameterized queries with `LEFT JOIN`, and implementing reusable form editing on the detail page. |
 | Gemini | Stage 11: Implementing JWT authentication (`bcryptjs`, `jsonwebtoken`), `/auth/register`, `/auth/login`, and `/auth/me` routes, `requireAuth` middleware, enforcing data ownership with `req.user.id`, and building React `AuthContext`, `ProtectedRoute`, `LoginPage`, and `RegisterPage`. |
+| Gemini | Stage 12: Containerizing the full stack with Docker Compose (`db`, `backend`, `frontend`), writing Dockerfiles (multi-stage Node + nginx build for frontend, non-root Node image for backend), configuring nginx `try_files` for React Router, adding database retry logic in `server.js`, and updating `.env.example`. |
+| Details per stage: see the ai-log/ folder. | [https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/tree/main/ai-log](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/tree/main/ai-log) |
 
 ## Status
 - [x] Stage 1: static mockup
@@ -64,9 +81,8 @@ Sample data used across all stages:
 - [x] Stage 8: routing and component styling
 - [x] Stage 9: custom backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
 
 ## Stage 3: Vite and React project
 The app now lives in frontend/, built with Vite. The data from stage 2 moved into the main component; the list is still printed raw.
@@ -147,6 +163,27 @@ All `/rezervari` routes are protected by the `requireAuth` middleware, which ver
 On the frontend, `AuthContext` manages the current user and validates the saved token on startup via `/auth/me`, `ProtectedRoute` redirects unauthenticated visitors to `/login` while preserving the requested URL, and `api.js` automatically attaches the token and logs the user out on `401` responses.
 
 Demo accounts: `ana@hotelflow.local` and `bogdan@hotelflow.local`, password `parola123`.
+
+## Stage 12: Docker Compose
+
+The whole app runs with one command: nginx serves the built frontend, Node runs the API, and MariaDB keeps the data in a persistent volume (`db_data`).
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+App: http://localhost:8080 | API: http://localhost:3001
+
+**Key details:**
+
+- Backend runs as the non-root node user in node:22-alpine, waits for the healthy db service (db:3306 on the internal Compose network), and retries the MariaDB connection on startup.
+
+- Frontend uses a multi-stage build (node:22-alpine for vite build with VITE_API_URL passed as a build ARG, then nginx:1.27-alpine serving /dist with try_files $uri $uri/ /index.html for React Router).
+
+- MariaDB is only accessible on the internal Compose network (port 3306 is not published to the host).
+
+- Required secrets (DB_ROOT_PASSWORD, DB_PASSWORD, JWT_SECRET) are validated by Docker Compose via ${VAR:?message}.
 
 
 
@@ -238,3 +275,11 @@ Demo accounts: `ana@hotelflow.local` and `bogdan@hotelflow.local`, password `par
 | S11-R7 | refresh keeps the session, logout closes it | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/frontend/src/auth/AuthContext.jsx#L10-L25 | refresh, then Iesire |
 | S11-R8 | README Stage 11 section + AI log | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/README.md#stage-11-authentication , https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/4525e2d9787e9cb599474f01bccf24e4427b788e/ai-log/etapa-11.md#stage-11-ai-log | read |
 | S11-R9 | commit "Stage 11" pushed | https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/commit/443e7279a0063b9771d4f7902aa105ee61f78fdd | commit history |
+| S12-R1 | on a clean clone, compose up --build starts all three services | [docker-compose.yml](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/docker-compose.yml), [backend/Dockerfile](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/backend/Dockerfile), [frontend/Dockerfile](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/frontend/Dockerfile) | clone, cp .env.example .env, docker compose up --build |
+| S12-R2 | app opens on 8080 and login works | [docker-compose.yml#L28-L47](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/docker-compose.yml#L28-L47) | open http://localhost:8080 |
+| S12-R3 | refresh on a detail page is not a 404 | [frontend/nginx.conf#L7-L9](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/frontend/nginx.conf#L7-L9) | refresh /rezervari/1 |
+| S12-R4 | data survives compose down + up | [docker-compose.yml#L12-L56](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/docker-compose.yml#L12-L56) | docker compose down, up -d, check |
+| S12-R5 | .env.example in the repo, .env not | [.env.example](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/.env.example), [.gitignore](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/.gitignore) | repo file list |
+| S12-R6 | package-lock.json committed for both projects | [backend/package-lock.json](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/backend/package-lock.json), [frontend/package-lock.json](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/frontend/package-lock.json) | repo file list |
+| S12-R7 | README Stage 12 section + AI log | [README.md](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/README.md), [ai-log/etapa-12.md](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/blob/<HASH>/ai-log/etapa-12.md) | read |
+| S12-R8 | commit "Stage 12" pushed | [Stage 12: Docker Compose](https://github.com/JARA-DUZ-IT/Sistem-de-Gestiune-a-unui-Hotel/commit/<HASH>) | commit history |
